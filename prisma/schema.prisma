@@ -1,0 +1,273 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  TEACHER
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  DISABLED
+}
+
+enum SubscriptionPlan {
+  BASIC
+  PRO
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  EXPIRED
+  TRIAL
+}
+
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  PARTIAL
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+model User {
+  id                String     @id @default(cuid())
+  email             String     @unique
+  password          String
+  name              String
+  role              Role
+  status            UserStatus @default(PENDING)
+  emailVerified     Boolean    @default(false)
+  verificationToken String?
+  resetToken        String?
+  resetTokenExpiry  DateTime?
+  otpCode           String?
+  otpExpiry         DateTime?
+  profilePhoto      String?
+  phone             String?
+  schoolId          String?
+  school            School?    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  adminProfile   AdminProfile?
+  teacherProfile TeacherProfile?
+  notifications  Notification[]
+  reports        Report[]
+
+  @@index([schoolId])
+  @@index([role])
+}
+
+model School {
+  id        String   @id @default(cuid())
+  name      String
+  address   String?
+  phone     String?
+  email     String?
+  logo      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users         User[]
+  classes       Class[]
+  subjects      Subject[]
+  schedules     Schedule[]
+  subscriptions Subscription[]
+  adminProfiles AdminProfile[]
+}
+
+model AdminProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  schoolId  String
+  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  position  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TeacherProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject   String?
+  bio       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  schedulePeriods SchedulePeriod[]
+  classAssignments ClassTeacher[]
+}
+
+model Class {
+  id        String   @id @default(cuid())
+  name      String
+  section   String
+  schoolId  String
+  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  classSubjects    ClassSubject[]
+  teachers         ClassTeacher[]
+  schedulePeriods  SchedulePeriod[]
+  reports          Report[]
+
+  @@unique([schoolId, name, section])
+  @@index([schoolId])
+}
+
+model Subject {
+  id        String   @id @default(cuid())
+  name      String
+  code      String?
+  schoolId  String
+  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  classSubjects   ClassSubject[]
+  schedulePeriods SchedulePeriod[]
+  reports         Report[]
+
+  @@unique([schoolId, name])
+  @@index([schoolId])
+}
+
+model ClassSubject {
+  id        String  @id @default(cuid())
+  classId   String
+  class     Class   @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId String
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, subjectId])
+}
+
+model ClassTeacher {
+  id               String         @id @default(cuid())
+  classId          String
+  class            Class          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacherProfileId String
+  teacherProfile   TeacherProfile @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, teacherProfileId])
+}
+
+model Schedule {
+  id        String   @id @default(cuid())
+  name      String
+  schoolId  String
+  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  periods SchedulePeriod[]
+
+  @@index([schoolId])
+}
+
+model SchedulePeriod {
+  id               String         @id @default(cuid())
+  scheduleId       String
+  schedule         Schedule       @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  day              DayOfWeek
+  periodNumber     Int
+  startTime        String
+  endTime          String
+  classId          String
+  class            Class          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId        String
+  subject          Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacherProfileId String
+  teacherProfile   TeacherProfile @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  reports Report[]
+
+  @@unique([scheduleId, day, periodNumber, teacherProfileId])
+  @@index([teacherProfileId, day])
+  @@index([classId])
+}
+
+model Report {
+  id               String           @id @default(cuid())
+  teacherId        String
+  teacher          User             @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  classId          String
+  class            Class            @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId        String
+  subject          Subject          @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  schedulePeriodId String?
+  schedulePeriod   SchedulePeriod?  @relation(fields: [schedulePeriodId], references: [id], onDelete: SetNull)
+  reportDate       DateTime         @default(now())
+  topicCovered     String
+  description      String           @db.Text
+  homework         String?          @db.Text
+  attendance       AttendanceStatus @default(PRESENT)
+  attachmentUrl    String?
+  isCompleted      Boolean          @default(true)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@unique([teacherId, schedulePeriodId, reportDate])
+  @@index([teacherId])
+  @@index([classId])
+  @@index([reportDate])
+}
+
+model Subscription {
+  id           String             @id @default(cuid())
+  schoolId     String
+  school       School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  plan         SubscriptionPlan
+  status       SubscriptionStatus @default(TRIAL)
+  billingCycle BillingCycle       @default(MONTHLY)
+  amount       Float              @default(0)
+  startDate    DateTime           @default(now())
+  endDate      DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([schoolId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  type      String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}

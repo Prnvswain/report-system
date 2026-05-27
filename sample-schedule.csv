@@ -1,0 +1,4 @@
+day,periodNumber,startTime,endTime,class,section,subject,teacherEmail
+Monday,1,09:00 AM,09:45 AM,10,A,Mathematics,teacher@school.com
+Monday,2,09:45 AM,10:30 AM,9,B,Science,teacher@school.com
+Tuesday,1,09:00 AM,09:45 AM,10,A,Mathematics,teacher@school.com
