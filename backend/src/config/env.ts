@@ -16,4 +16,6 @@ export const env = {
   SMTP_PASS: process.env.SMTP_PASS || '',
   SMTP_FROM: process.env.SMTP_FROM || 'Teacher Report <noreply@example.com>',
   COOKIE_SECURE: process.env.NODE_ENV === 'production',
+  API_BASE_URL: process.env.API_BASE_URL || 'http://localhost:4000',
+  UPLOAD_DIR: process.env.UPLOAD_DIR || path.join(__dirname, '../../uploads'),
 };

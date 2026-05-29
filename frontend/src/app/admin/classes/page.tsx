@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { DashboardHeader } from '@/components/layout/dashboard-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,15 +40,6 @@ export default function AdminClassesPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => apiClient.delete(`/classes/${id}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['classes'] });
-      toast.success('Class deleted');
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
   return (
     <>
       <DashboardHeader title="Classes" />
@@ -73,19 +64,9 @@ export default function AdminClassesPage() {
           {isLoading ? (
             <p>Loading...</p>
           ) : classes?.map((cls) => (
-            <Card key={cls.id} className="transition-colors hover:border-primary/40">
+            <Card key={cls.id}>
               <CardContent className="p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-lg font-semibold">{cls.name} {cls.section}</h3>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-destructive hover:text-destructive"
-                    onClick={() => deleteMutation.mutate(cls.id)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
+                <h3 className="text-lg font-semibold">{cls.name} {cls.section}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Subjects: {cls.classSubjects.map((s) => s.subject.name).join(', ') || 'None'}
                 </p>

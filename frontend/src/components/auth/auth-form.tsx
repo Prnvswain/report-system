@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/use-auth';
 
 interface AuthFormProps {
@@ -16,11 +17,13 @@ interface AuthFormProps {
 
 export function AuthForm({ mode }: AuthFormProps) {
   const { login, register, isLoading } = useAuth();
+  const [role, setRole] = useState<'ADMIN' | 'TEACHER'>('ADMIN');
   const [form, setForm] = useState({
     email: '',
     password: '',
     name: '',
     schoolName: '',
+    subject: '',
     phone: '',
   });
 
@@ -33,8 +36,9 @@ export function AuthForm({ mode }: AuthFormProps) {
       } else {
         await register({
           ...form,
-          role: 'ADMIN',
-          schoolName: form.schoolName,
+          role,
+          ...(role === 'ADMIN' && { schoolName: form.schoolName }),
+          ...(role === 'TEACHER' && { subject: form.subject }),
         });
         toast.success('Account created successfully!');
       }
@@ -61,6 +65,15 @@ export function AuthForm({ mode }: AuthFormProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {mode === 'signup' && (
+            <Tabs value={role} onValueChange={(v) => setRole(v as 'ADMIN' | 'TEACHER')} className="mb-6">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="ADMIN">Admin</TabsTrigger>
+                <TabsTrigger value="TEACHER">Teacher</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'signup' && (
               <div className="space-y-2">
@@ -97,7 +110,7 @@ export function AuthForm({ mode }: AuthFormProps) {
               />
             </div>
 
-            {mode === 'signup' && (
+            {mode === 'signup' && role === 'ADMIN' && (
               <div className="space-y-2">
                 <Label htmlFor="schoolName">School Name</Label>
                 <Input
@@ -105,6 +118,17 @@ export function AuthForm({ mode }: AuthFormProps) {
                   value={form.schoolName}
                   onChange={(e) => setForm({ ...form, schoolName: e.target.value })}
                   required
+                />
+              </div>
+            )}
+
+            {mode === 'signup' && role === 'TEACHER' && (
+              <div className="space-y-2">
+                <Label htmlFor="subject">Subject</Label>
+                <Input
+                  id="subject"
+                  value={form.subject}
+                  onChange={(e) => setForm({ ...form, subject: e.target.value })}
                 />
               </div>
             )}
@@ -125,9 +149,9 @@ export function AuthForm({ mode }: AuthFormProps) {
           <p className="mt-6 text-center text-sm text-muted-foreground">
             {mode === 'login' ? (
               <>
-                Admin registration only. Need access?{' '}
+                Don&apos;t have an account?{' '}
                 <Link href="/signup" className="font-medium text-foreground hover:underline">
-                  Create admin account
+                  Sign up
                 </Link>
               </>
             ) : (

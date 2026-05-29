@@ -50,19 +50,19 @@ export function SchedulePeriodCard({ period }: { period: SchedulePeriod }) {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+      className="rounded-xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
     >
       <div className="grid gap-4 p-6 lg:grid-cols-[240px_1fr_140px] lg:items-start">
         {/* Left */}
         <div className="space-y-3">
           <Badge className="text-sm font-bold">P{period.periodNumber}</Badge>
           <div>
-            <p className="text-lg font-semibold text-gray-900">
+            <p className="text-lg font-semibold">
               {period.class.name}{period.class.section}
             </p>
-            <p className="text-gray-600">{period.subject.name}</p>
+            <p className="text-muted-foreground">{period.subject.name}</p>
           </div>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             {period.startTime} – {period.endTime}
           </p>
         </div>
@@ -92,7 +92,7 @@ export function SchedulePeriodCard({ period }: { period: SchedulePeriod }) {
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
                 <Check className="h-6 w-6" />
               </div>
-              <span className="text-sm font-medium text-gray-900">Completed</span>
+              <span className="text-sm font-medium">Completed</span>
             </div>
           ) : (
             <Button

@@ -6,7 +6,7 @@ export const superAdminService = {
       prisma.school.count(),
       prisma.user.count({ where: { role: 'ADMIN' } }),
       prisma.user.count({ where: { role: 'TEACHER' } }),
-      prisma.report.count(),
+      prisma.dailyReport.count({ where: { status: 'SUBMITTED' } }),
       prisma.subscription.findMany({ include: { school: true } }),
     ]);
 

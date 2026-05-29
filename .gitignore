@@ -8,4 +8,5 @@ build/
 .DS_Store
 coverage/
 .turbo/
+backend/uploads/
 prisma/migrations/**/migration_lock.toml

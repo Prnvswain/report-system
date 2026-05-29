@@ -36,6 +36,8 @@ async function createUser(
 
 async function main() {
   await prisma.notification.deleteMany();
+  await prisma.reportEntry.deleteMany();
+  await prisma.dailyReport.deleteMany();
   await prisma.report.deleteMany();
   await prisma.schedulePeriod.deleteMany();
   await prisma.schedule.deleteMany();
@@ -153,29 +155,48 @@ async function main() {
     },
   });
 
-  await prisma.report.createMany({
-    data: [
-      {
-        teacherId: teacher1.id,
-        classId: class1.id,
-        subjectId: math.id,
-        topicCovered: 'Algebra - Linear Equations',
-        description: 'Completed chapter exercises and class discussion.',
-        attendance: 'PRESENT',
-        isCompleted: true,
-        reportDate: new Date(),
-      },
-      {
-        teacherId: teacher2.id,
-        classId: class2.id,
-        subjectId: science.id,
-        topicCovered: 'Physics - Motion',
-        description: 'Explained speed and velocity with examples.',
-        attendance: 'PRESENT',
-        isCompleted: true,
-        reportDate: new Date(),
-      },
-    ],
+  const reportDate = new Date();
+  reportDate.setHours(0, 0, 0, 0);
+  const submittedAt = new Date();
+
+  const daily1 = await prisma.dailyReport.create({
+    data: {
+      teacherId: teacher1.id,
+      adminId: admin.id,
+      schoolId: school.id,
+      reportDate,
+      submittedAt,
+      status: 'SUBMITTED',
+    },
+  });
+  await prisma.reportEntry.create({
+    data: {
+      reportId: daily1.id,
+      classId: class1.id,
+      subjectId: math.id,
+      description: 'Completed chapter exercises and class discussion on linear equations.',
+      isCompleted: true,
+    },
+  });
+
+  const daily2 = await prisma.dailyReport.create({
+    data: {
+      teacherId: teacher2.id,
+      adminId: admin.id,
+      schoolId: school.id,
+      reportDate,
+      submittedAt,
+      status: 'SUBMITTED',
+    },
+  });
+  await prisma.reportEntry.create({
+    data: {
+      reportId: daily2.id,
+      classId: class2.id,
+      subjectId: science.id,
+      description: 'Explained speed and velocity with examples and lab preview.',
+      isCompleted: true,
+    },
   });
 
   console.log('Seed completed successfully.');
@@ -193,3 +214,10 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+
+
+
+//   Super Admin: superadmin@example.com / 12345678
+// Admin: admin@example.com / 12345678
+// Teacher 1: teacher1@example.com / 12345678
+// Teacher 2: teacher2@example.com / 12345678

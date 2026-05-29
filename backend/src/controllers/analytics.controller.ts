@@ -11,20 +11,23 @@ export const analyticsController = {
     const [teachers, classes, reports, schedules, recentReports] = await Promise.all([
       prisma.user.count({ where: { schoolId, role: 'TEACHER', status: 'ACTIVE' } }),
       prisma.class.count({ where: { schoolId } }),
-      prisma.report.count({ where: { teacher: { schoolId } } }),
+      prisma.dailyReport.count({ where: { schoolId, status: 'SUBMITTED' } }),
       prisma.schedule.count({ where: { schoolId, isActive: true } }),
-      prisma.report.findMany({
-        where: { teacher: { schoolId } },
-        include: { teacher: true, class: true, subject: true },
-        orderBy: { createdAt: 'desc' },
+      prisma.dailyReport.findMany({
+        where: { schoolId, status: 'SUBMITTED' },
+        include: {
+          teacher: true,
+          entries: { include: { class: true, subject: true }, take: 1 },
+        },
+        orderBy: { submittedAt: 'desc' },
         take: 5,
       }),
     ]);
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const todayReports = await prisma.report.count({
-      where: { teacher: { schoolId }, reportDate: { gte: today } },
+    const todayReports = await prisma.dailyReport.count({
+      where: { schoolId, status: 'SUBMITTED', reportDate: { gte: today } },
     });
 
     sendSuccess(res, {

@@ -50,7 +50,7 @@ interface PeriodInput {
 
 export default function AdminSchedulePage() {
   const fileRef = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<{ preview: PreviewRow[]; errors: string[] } | null>(null);
+  const [preview, setPreview] = useState<{ preview: unknown[]; errors: string[] } | null>(null);
   const queryClient = useQueryClient();
 
   const { data: schedules } = useQuery({
@@ -64,7 +64,7 @@ export default function AdminSchedulePage() {
   });
 
   const uploadMutation = useMutation({
-    mutationFn: (file: File) => uploadFile<{ preview: PreviewRow[]; errors: string[] }>('/schedules/upload/preview', file),
+    mutationFn: (file: File) => uploadFile<{ preview: unknown[]; errors: string[] }>('/schedules/upload/preview', file),
     onSuccess: (data) => {
       setPreview(data);
       if (data.errors?.length) toast.warning(`${data.errors.length} validation errors found`);
@@ -189,11 +189,11 @@ export default function AdminSchedulePage() {
                 {preview && (
                   <div className="space-y-4">
                     {preview.errors.length > 0 && (
-                      <div className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-900/20 dark:text-amber-400">
+                      <div className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
                         {preview.errors.slice(0, 5).map((e, i) => <p key={i}>{e}</p>)}
                       </div>
                     )}
-                    <p className="text-sm">{preview.preview.filter((p) => p.valid).length} valid rows</p>
+                    <p className="text-sm">{preview.preview.filter((p: { valid?: boolean }) => p.valid).length} valid rows</p>
                     <Button
                       onClick={handleConfirmImport}
                       disabled={confirmMutation.isPending}

@@ -28,7 +28,7 @@ export function DashboardSidebar({ items, title, onLogout }: DashboardSidebarPro
           {title}
         </Link>
       </div>
-      <nav className="flex-1 space-y-1 p-4">
+      <nav className="flex-1 space-y-2 p-4">
         {items.map((item) => {
           const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
           const Icon = item.icon;
@@ -37,10 +37,10 @@ export function DashboardSidebar({ items, title, onLogout }: DashboardSidebarPro
               <motion.div
                 whileHover={{ x: 4 }}
                 className={cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                  'flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition-colors',
                   isActive
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                    ? 'bg-[#E8EEFF] text-[#1a73e8]'
+                    : 'text-gray-500 hover:bg-gray-50'
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -53,7 +53,7 @@ export function DashboardSidebar({ items, title, onLogout }: DashboardSidebarPro
       <div className="border-t border-border p-4">
         <button
           onClick={onLogout}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-gray-500 hover:bg-gray-50"
         >
           Logout
         </button>

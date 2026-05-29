@@ -36,10 +36,10 @@ export function Testimonials() {
             >
               <Card className="h-full">
                 <CardContent className="p-6">
-                  <p className="text-gray-600">&ldquo;{t.quote}&rdquo;</p>
+                  <p className="text-muted-foreground">&ldquo;{t.quote}&rdquo;</p>
                   <div className="mt-6">
-                    <p className="font-semibold text-gray-900">{t.author}</p>
-                    <p className="text-sm text-gray-500">{t.role}</p>
+                    <p className="font-semibold">{t.author}</p>
+                    <p className="text-sm text-muted-foreground">{t.role}</p>
                   </div>
                 </CardContent>
               </Card>

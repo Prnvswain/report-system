@@ -53,6 +53,11 @@ enum DayOfWeek {
   SUNDAY
 }
 
+enum DailyReportStatus {
+  DRAFT
+  SUBMITTED
+}
+
 model User {
   id                String     @id @default(cuid())
   email             String     @unique
@@ -77,6 +82,8 @@ model User {
   teacherProfile TeacherProfile?
   notifications  Notification[]
   reports        Report[]
+  dailyReports   DailyReport[]
+  adminDailyReports DailyReport[] @relation("DailyReportAdmin")
 
   @@index([schoolId])
   @@index([role])
@@ -98,6 +105,7 @@ model School {
   schedules     Schedule[]
   subscriptions Subscription[]
   adminProfiles AdminProfile[]
+  dailyReports  DailyReport[]
 }
 
 model AdminProfile {
@@ -137,6 +145,7 @@ model Class {
   teachers         ClassTeacher[]
   schedulePeriods  SchedulePeriod[]
   reports          Report[]
+  reportEntries    ReportEntry[]
 
   @@unique([schoolId, name, section])
   @@index([schoolId])
@@ -154,6 +163,7 @@ model Subject {
   classSubjects   ClassSubject[]
   schedulePeriods SchedulePeriod[]
   reports         Report[]
+  reportEntries   ReportEntry[]
 
   @@unique([schoolId, name])
   @@index([schoolId])
@@ -241,6 +251,48 @@ model Report {
   @@index([teacherId])
   @@index([classId])
   @@index([reportDate])
+}
+
+model DailyReport {
+  id          String            @id @default(cuid())
+  teacherId   String
+  teacher     User              @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  adminId     String?
+  admin       User?             @relation("DailyReportAdmin", fields: [adminId], references: [id], onDelete: SetNull)
+  schoolId    String
+  school      School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  reportDate  DateTime
+  submittedAt DateTime?
+  status      DailyReportStatus @default(DRAFT)
+  csvFileUrl  String?
+  pdfFileUrl  String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  entries ReportEntry[]
+
+  @@unique([teacherId, reportDate])
+  @@index([schoolId])
+  @@index([teacherId])
+  @@index([reportDate])
+  @@index([status])
+}
+
+model ReportEntry {
+  id          String      @id @default(cuid())
+  reportId    String
+  report      DailyReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  classId     String
+  class       Class       @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId   String
+  subject     Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  description String      @db.Text
+  isCompleted Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+
+  @@index([reportId])
+  @@index([classId])
+  @@index([subjectId])
 }
 
 model Subscription {

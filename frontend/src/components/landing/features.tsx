@@ -48,8 +48,8 @@ export function Features() {
     <section id="features" className="py-24">
       <div className="mx-auto max-w-7xl px-6">
         <div className="text-center">
-          <h2 className="text-3xl font-bold md:text-4xl text-gray-900">Everything your school needs</h2>
-          <p className="mt-4 text-gray-600">
+          <h2 className="text-3xl font-bold md:text-4xl">Everything your school needs</h2>
+          <p className="mt-4 text-muted-foreground">
             Powerful features designed for administrators and teachers.
           </p>
         </div>
@@ -61,11 +61,11 @@ export function Features() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className="group rounded-2xl border border-gray-200 bg-white p-6 transition-shadow hover:shadow-md"
+              className="group rounded-xl border border-border bg-card p-6 transition-shadow hover:shadow-lg"
             >
-              <feature.icon className="mb-4 h-10 w-10 text-[#1A73E8] transition-transform group-hover:scale-110" />
-              <h3 className="text-lg font-semibold text-gray-900">{feature.title}</h3>
-              <p className="mt-2 text-sm text-gray-600">{feature.description}</p>
+              <feature.icon className="mb-4 h-10 w-10 text-primary transition-transform group-hover:scale-110" />
+              <h3 className="text-lg font-semibold">{feature.title}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">{feature.description}</p>
             </motion.div>
           ))}
         </div>
