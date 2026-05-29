@@ -11,7 +11,54 @@ export const teacherService = {
     const bytes = crypto.randomBytes(8);
     return Array.from(bytes, (b) => charset[b % charset.length]).join('');
   },
+// backend/src/services/teacher.service.ts
+// Add this method inside teacherService object, after the create() method:
 
+async bulkCreate(
+  schoolId: string,
+  teachers: Array<{ name: string; email: string; phone?: string }>
+) {
+  const results: { success: boolean; email: string; name: string; error?: string }[] = [];
+
+  for (const data of teachers) {
+    try {
+      if (!data.name || !data.email) {
+        results.push({ success: false, email: data.email || '', name: data.name || '', error: 'Name and email are required' });
+        continue;
+      }
+
+      const existing = await prisma.user.findUnique({ where: { email: data.email } });
+      if (existing) {
+        results.push({ success: false, email: data.email, name: data.name, error: 'Email already exists' });
+        continue;
+      }
+
+      const generatedPassword = this.generatePassword();
+      const hashed = await bcrypt.hash(generatedPassword, 12);
+
+      await prisma.user.create({
+        data: {
+          email: data.email,
+          password: hashed,
+          name: data.name,
+          role: 'TEACHER',
+          schoolId,
+          phone: data.phone,
+          status: UserStatus.PENDING,
+          emailVerified: true,
+          teacherProfile: { create: {} },
+        },
+      });
+
+      await emailService.sendTeacherCredentials(data.email, data.name, generatedPassword);
+      results.push({ success: true, email: data.email, name: data.name });
+    } catch (error: any) {
+      results.push({ success: false, email: data.email || '', name: data.name || '', error: error.message || 'Failed' });
+    }
+  }
+
+  return results;
+},
   async list(schoolId: string, search?: string) {
     const where = {
       schoolId,

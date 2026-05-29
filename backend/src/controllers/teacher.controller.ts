@@ -14,6 +14,21 @@ export const teacherController = {
     const teacher = await teacherService.create(req.user!.schoolId!, req.body);
     sendSuccess(res, teacher, 'Teacher created', 201);
   }),
+  // Add inside teacherController object in teacher.controller.ts
+
+  bulkCreate: asyncHandler(async (req: AuthRequest, res: Response) => {
+    const { teachers } = req.body;
+    if (!Array.isArray(teachers) || teachers.length === 0) {
+      return sendError(res, 'Teachers array is required', 400);
+    }
+    if (teachers.length > 100) {
+      return sendError(res, 'Maximum 100 teachers per import', 400);
+    }
+    const results = await teacherService.bulkCreate(req.user!.schoolId!, teachers);
+    const succeeded = results.filter(r => r.success).length;
+    const failed = results.filter(r => !r.success).length;
+    sendSuccess(res, { results, succeeded, failed }, `Imported ${succeeded} teachers${failed ? `, ${failed} failed` : ''}`, 201);
+  }),
 
   getById: asyncHandler(async (req: AuthRequest, res: Response) => {
     const teacher = await teacherService.getById(req.params.id as string, req.user!.schoolId!);

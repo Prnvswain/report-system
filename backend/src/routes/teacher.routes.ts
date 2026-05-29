@@ -14,5 +14,8 @@ router.patch('/:id/approve', teacherController.approve);
 router.patch('/:id/disable', teacherController.disable);
 router.patch('/:id/enable', teacherController.enable);
 router.delete('/:id', teacherController.remove);
+// Add this line in teacher.routes.ts after router.post('/', teacherController.create);
+
+router.post('/bulk', teacherController.bulkCreate);
 
 export default router;
