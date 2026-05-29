@@ -9,13 +9,17 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { apiClient } from '@/lib/api';
 
+interface TodayPeriod {
+  reports?: Array<{ isCompleted?: boolean }>;
+}
+
 export default function TeacherDashboardPage() {
   const { data: periods } = useQuery({
     queryKey: ['today-schedule'],
-    queryFn: () => apiClient.get<unknown[]>('/schedules/today'),
+    queryFn: () => apiClient.get<TodayPeriod[]>('/schedules/today'),
   });
 
-  const completed = periods?.filter((p: { reports?: unknown[] }) => p.reports?.length).length || 0;
+  const completed = periods?.filter((p) => p.reports?.some((r) => r.isCompleted)).length || 0;
   const total = periods?.length || 0;
 
   return (

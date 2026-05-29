@@ -1,10 +1,17 @@
 import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 import { UserStatus } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { emailService } from '../emails/resend';
 import { AppError } from '../utils/errors';
 
 export const teacherService = {
+  generatePassword() {
+    const charset = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+    const bytes = crypto.randomBytes(8);
+    return Array.from(bytes, (b) => charset[b % charset.length]).join('');
+  },
+
   async list(schoolId: string, search?: string) {
     const where = {
       schoolId,
@@ -29,7 +36,6 @@ export const teacherService = {
     data: {
       name: string;
       email: string;
-      password: string;
       subject?: string;
       phone?: string;
       profilePhoto?: string;
@@ -38,7 +44,9 @@ export const teacherService = {
     const existing = await prisma.user.findUnique({ where: { email: data.email } });
     if (existing) throw new AppError(400, 'Email already exists');
 
-    const hashed = await bcrypt.hash(data.password, 12);
+    const generatedPassword = this.generatePassword();
+    const hashed = await bcrypt.hash(generatedPassword, 12);
+
     const user = await prisma.user.create({
       data: {
         email: data.email,
@@ -55,8 +63,13 @@ export const teacherService = {
       include: { teacherProfile: true },
     });
 
-    await emailService.sendWelcome(data.email, data.name);
-    return user;
+    try {
+      await emailService.sendTeacherCredentials(data.email, data.name, generatedPassword);
+      return user;
+    } catch (error) {
+      await prisma.user.delete({ where: { id: user.id } });
+      throw new AppError(500, 'Teacher created failed because credentials email could not be sent');
+    }
   },
 
   async approve(teacherId: string, schoolId: string) {

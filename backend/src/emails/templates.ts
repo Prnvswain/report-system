@@ -31,6 +31,15 @@ export const welcomeEmail = (name: string) =>
     <p>Log in to get started with managing schedules and submitting daily reports.</p>
   `);
 
+export const teacherCredentialsEmail = (name: string, email: string, password: string) =>
+  baseTemplate(`
+    <h1>Welcome, ${name}!</h1>
+    <p>Your teacher account is ready. Use the credentials below to log in:</p>
+    <p><strong>Email:</strong> ${email}</p>
+    <p><strong>Password:</strong> ${password}</p>
+    <p>For security, please change your password after first login.</p>
+  `);
+
 export const verificationEmail = (name: string, otp: string) =>
   baseTemplate(`
     <h1>Verify your email</h1>

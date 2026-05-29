@@ -25,6 +25,7 @@ interface ReportRow {
   subjectId: string;
   schedulePeriodId?: string;
   description: string;
+  completed: boolean;
 }
 
 export default function TeacherReportsPage() {
@@ -63,6 +64,7 @@ export default function TeacherReportsPage() {
         subjectId: scheduled?.subject.id || '',
         schedulePeriodId: scheduled?.id,
         description: '',
+        completed: false,
       };
     });
     setRows(defaultRows);
@@ -81,6 +83,7 @@ export default function TeacherReportsPage() {
             topicCovered: `Period ${row.period}`,
             description: row.description.trim(),
             attendance: 'PRESENT',
+            isCompleted: row.completed,
           })
         )
       );
@@ -117,10 +120,11 @@ export default function TeacherReportsPage() {
       ...prev,
       {
         id: `extra-${Date.now()}`,
-        period: prev.length ? prev[prev.length - 1].period + 1 : 1,
+        period: 1,
         classId: '',
         subjectId: '',
         description: '',
+        completed: false,
       },
     ]);
   };
@@ -146,16 +150,20 @@ export default function TeacherReportsPage() {
                 key={row.id}
                 className="rounded-lg border border-border p-4 transition-colors hover:border-primary/40"
               >
-                <div className="grid gap-4 md:grid-cols-[120px_220px_1fr_120px] md:items-start">
+                <div className="grid gap-4 md:grid-cols-[120px_220px_1fr_140px_120px] md:items-start">
                   <div>
                     <Label>Period</Label>
-                    <input
+                    <select
                       className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                      type="number"
-                      min={1}
                       value={row.period}
                       onChange={(e) => updateRow(row.id, { period: Number(e.target.value) })}
-                    />
+                    >
+                      {[1, 2, 3, 4, 5, 6, 7].map((periodNumber) => (
+                        <option key={periodNumber} value={periodNumber}>
+                          {periodNumber}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div>
                     <Label>Class</Label>
@@ -182,6 +190,16 @@ export default function TeacherReportsPage() {
                     />
                   </div>
                   <div className="md:pt-6">
+                    <label className="flex h-10 items-center gap-2 rounded-md border border-input px-3 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={row.completed}
+                        onChange={(e) => updateRow(row.id, { completed: e.target.checked })}
+                      />
+                      Completed
+                    </label>
+                  </div>
+                  <div className="md:pt-6">
                     <Button
                       type="button"
                       variant="ghost"
@@ -202,7 +220,7 @@ export default function TeacherReportsPage() {
           </CardContent>
         </Card>
         <p className="mt-3 text-sm text-muted-foreground">
-          Periods default from 1st to 7th. Rows with empty class or description are skipped on submit.
+          Fixed periods 1 to 7. Rows with empty class or description are skipped on submit.
         </p>
       </div>
     </>

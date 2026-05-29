@@ -30,7 +30,11 @@ services:
       DATABASE_URL: mysql://root:password@mysql:3306/teacher_report_db
       JWT_SECRET: docker-jwt-secret-change-me
       FRONTEND_URL: http://localhost:3000
-      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: "${SMTP_FROM:-Teacher Report <noreply@example.com>}"
       NODE_ENV: production
       PORT: 4000
     depends_on:

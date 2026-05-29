@@ -33,11 +33,11 @@ const plans = [
 
 export function Pricing() {
   return (
-    <section id="pricing" className="bg-muted/30 py-24">
+    <section id="pricing" className="bg-gray-50 py-24">
       <div className="mx-auto max-w-7xl px-6">
         <div className="text-center">
-          <h2 className="text-3xl font-bold md:text-4xl">Simple, transparent pricing</h2>
-          <p className="mt-4 text-muted-foreground">Choose the plan that fits your school.</p>
+          <h2 className="text-3xl font-bold md:text-4xl text-gray-900">Simple, transparent pricing</h2>
+          <p className="mt-4 text-gray-600">Choose the plan that fits your school.</p>
         </div>
         <div className="mt-16 grid gap-8 md:grid-cols-3">
           {plans.map((plan, i) => (
@@ -58,8 +58,8 @@ export function Pricing() {
                   <CardTitle>{plan.name}</CardTitle>
                   <CardDescription>{plan.description}</CardDescription>
                   <div className="pt-4">
-                    <span className="text-4xl font-bold">{plan.price}</span>
-                    <span className="text-muted-foreground">{plan.period}</span>
+                    <span className="text-4xl font-bold text-gray-900">{plan.price}</span>
+                    <span className="ml-2 text-gray-600">{plan.period}</span>
                   </div>
                 </CardHeader>
                 <CardContent>

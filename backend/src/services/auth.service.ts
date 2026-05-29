@@ -31,9 +31,8 @@ export const authService = {
     email: string;
     password: string;
     name: string;
-    role: 'ADMIN' | 'TEACHER';
+    role: 'ADMIN';
     schoolName?: string;
-    subject?: string;
     phone?: string;
   }) {
     const existing = await prisma.user.findUnique({ where: { email: data.email } });
@@ -83,12 +82,6 @@ export const authService = {
     if (data.role === 'ADMIN' && schoolId) {
       await prisma.adminProfile.create({
         data: { userId: user.id, schoolId },
-      });
-    }
-
-    if (data.role === 'TEACHER') {
-      await prisma.teacherProfile.create({
-        data: { userId: user.id, subject: data.subject },
       });
     }
 

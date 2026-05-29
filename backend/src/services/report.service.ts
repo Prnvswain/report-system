@@ -16,6 +16,7 @@ export const reportService = {
       homework?: string;
       attendance?: AttendanceStatus;
       attachmentUrl?: string;
+      isCompleted?: boolean;
     }
   ) {
     const today = new Date();
@@ -38,7 +39,7 @@ export const reportService = {
             homework: data.homework,
             attendance: data.attendance || 'PRESENT',
             attachmentUrl: data.attachmentUrl,
-            isCompleted: true,
+            isCompleted: data.isCompleted ?? true,
           },
           include: { class: true, subject: true, schedulePeriod: true },
         });
@@ -56,7 +57,7 @@ export const reportService = {
         homework: data.homework,
         attendance: data.attendance || 'PRESENT',
         attachmentUrl: data.attachmentUrl,
-        isCompleted: true,
+        isCompleted: data.isCompleted ?? true,
         reportDate: new Date(),
       },
       include: { class: true, subject: true, schedulePeriod: true },

@@ -3,7 +3,6 @@
 import {
   BarChart3,
   BookOpen,
-  Calendar,
   FileText,
   LayoutDashboard,
   Settings,
@@ -16,7 +15,6 @@ const navItems = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/teachers', label: 'Teachers', icon: Users },
   { href: '/admin/classes', label: 'Classes', icon: BookOpen },
-  { href: '/admin/schedule', label: 'Schedule', icon: Calendar },
   { href: '/admin/reports', label: 'Reports', icon: FileText },
   { href: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
   { href: '/admin/settings', label: 'Settings', icon: Settings },

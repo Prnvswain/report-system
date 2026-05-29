@@ -4,9 +4,8 @@ export const registerSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
   name: z.string().min(2),
-  role: z.enum(['ADMIN', 'TEACHER']),
+  role: z.literal('ADMIN'),
   schoolName: z.string().optional(),
-  subject: z.string().optional(),
   phone: z.string().optional(),
 });
 

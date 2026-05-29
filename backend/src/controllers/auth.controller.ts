@@ -32,7 +32,6 @@ export const authController = {
       name: parsed.data.name,
       role: parsed.data.role,
       schoolName: parsed.data.schoolName,
-      subject: parsed.data.subject,
       phone: parsed.data.phone,
     };
     const result = await authService.register(registerData);

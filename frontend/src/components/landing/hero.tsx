@@ -13,18 +13,16 @@ export function Hero() {
       </div>
       <div className="mx-auto max-w-7xl px-6 text-center">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-          <span className="mb-6 inline-flex items-center rounded-full border border-border bg-muted/50 px-4 py-1.5 text-sm text-muted-foreground">
+          <span className="mb-6 inline-flex items-center rounded-full border border-gray-200 bg-gray-100 px-4 py-1.5 text-sm text-gray-600">
             Built for modern schools
           </span>
-          <h1 className="mx-auto max-w-4xl text-5xl font-bold tracking-tight md:text-7xl">
-            <span className="gradient-text">Daily Reports</span>
+          <h1 className="mx-auto max-w-4xl text-5xl font-bold tracking-tight md:text-7xl text-gray-900">
+            <span className="gradient-text-indigo">Daily Reports</span>
             <br />
             & Schedule Management
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-            Streamline teaching reports, automate schedules, and give administrators complete visibility —
-            all in one premium platform.
-          </p>
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-gray-600">
+            Streamline teaching reports, automate schedules, and give administrators complete visibility — all in one premium platform.
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             <Link href="/signup">
               <Button size="lg" className="gap-2">
@@ -50,10 +48,10 @@ export function Hero() {
             { icon: FileText, label: 'Period Reports', desc: 'Submit per class period' },
             { icon: Users, label: 'Team Management', desc: 'Teachers, classes & analytics' },
           ].map((item, i) => (
-            <div key={i} className="rounded-xl border border-border bg-card p-6 shadow-sm">
-              <item.icon className="mb-3 h-8 w-8 text-primary" />
-              <h3 className="font-semibold">{item.label}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{item.desc}</p>
+            <div key={i} className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:shadow-md">
+              <item.icon className="mb-3 h-8 w-8 text-[#1A73E8]" />
+              <h3 className="font-semibold text-gray-900">{item.label}</h3>
+              <p className="mt-1 text-sm text-gray-600">{item.desc}</p>
             </div>
           ))}
         </motion.div>

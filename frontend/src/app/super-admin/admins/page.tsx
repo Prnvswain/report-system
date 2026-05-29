@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
 import { DashboardHeader } from '@/components/layout/dashboard-header';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -61,6 +62,7 @@ export default function SuperAdminAdminsPage() {
         ))}
 
         {adminDetails && (
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
           <Card>
             <CardContent className="space-y-3 p-4">
               <p className="font-semibold">
@@ -78,11 +80,17 @@ export default function SuperAdminAdminsPage() {
                     </div>
                     <p className="text-sm text-muted-foreground">{teacher.email}</p>
                     <p className="mt-1 text-xs text-muted-foreground">Submitted reports: {teacher.reportCount}</p>
+                    {teacher.recentReports.length > 0 && (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Latest: {teacher.recentReports[0].topicCovered}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
             </CardContent>
           </Card>
+          </motion.div>
         )}
       </div>
     </>

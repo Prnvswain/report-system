@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
 import { DashboardHeader } from '@/components/layout/dashboard-header';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -19,7 +20,7 @@ interface SchoolDetails {
   id: string;
   name: string;
   _count: { users: number; classes: number; adminProfiles: number };
-  users: Array<{ id: string; name: string; email: string; status: string }>;
+  users: Array<{ id: string; name: string; email: string; status: string; _count: { reports: number } }>;
   adminProfiles: Array<{ user: { id: string; name: string; email: string; status: string } }>;
 }
 
@@ -62,12 +63,23 @@ export default function SuperAdminSchoolsPage() {
         ))}
 
         {schoolDetails && (
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
           <Card>
             <CardContent className="space-y-3 p-4">
               <p className="font-semibold">{schoolDetails.name} Dashboard</p>
               <p className="text-sm text-muted-foreground">
                 Teachers: {schoolDetails.users.length} · Admins: {schoolDetails.adminProfiles.length}
               </p>
+              <div>
+                <p className="mb-2 text-sm font-medium">Teachers</p>
+                <div className="space-y-2">
+                  {schoolDetails.users.map((teacher) => (
+                    <div key={teacher.id} className="rounded-md border border-border p-2 text-sm">
+                      {teacher.name} · {teacher.email} · Reports: {teacher._count.reports}
+                    </div>
+                  ))}
+                </div>
+              </div>
               <div>
                 <p className="mb-2 text-sm font-medium">Admins under school</p>
                 <div className="space-y-2">
@@ -80,6 +92,7 @@ export default function SuperAdminSchoolsPage() {
               </div>
             </CardContent>
           </Card>
+          </motion.div>
         )}
       </div>
     </>

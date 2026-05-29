@@ -48,16 +48,14 @@ npm run dev
 
 ## 5. Login
 
-| Role | Email | Password |
-|------|-------|----------|
-| Super Admin | superadmin@example.com | SuperAdmin@123 |
-| Admin | Register at /signup | — |
-| Teacher | Register at /signup | — |
+- Super Admin: `superadmin@example.com` / `SuperAdmin@123`
+- Admin: Register at `/signup`
+- Teacher: Credentials are sent by admin via SMTP email
 
 Super Admin uses the normal **Login** page (no separate super-admin login).
 
 ## Troubleshooting
 
-- **Emails:** Without `RESEND_API_KEY`, emails are logged to the backend console.
+- **Emails:** Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` in `.env`.
 - **CORS/cookies:** Use `http://localhost:3000` for the frontend and `FRONTEND_URL` in `.env`.
 - **Schedule import:** Create classes, subjects, and teachers first, then upload `sample-schedule.csv`.

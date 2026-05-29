@@ -66,7 +66,13 @@ export const superAdminService = {
         _count: { select: { classes: true, users: true, adminProfiles: true } },
         users: {
           where: { role: 'TEACHER' },
-          select: { id: true, name: true, email: true, status: true },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            status: true,
+            _count: { select: { reports: true } },
+          },
           orderBy: { createdAt: 'desc' },
         },
         adminProfiles: {
